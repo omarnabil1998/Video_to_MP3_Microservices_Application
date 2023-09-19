@@ -1,9 +1,10 @@
-import pika, json
+import pika, json, os
 
 def upload(file, fs_videos, channel, user_id):
     try:
         fid = fs_videos.put(file)
     except Exception as err:
+        print("failed to upload video to mongo")
         print(err)
         return err
 
@@ -16,7 +17,7 @@ def upload(file, fs_videos, channel, user_id):
     try:
         channel.basic_publish(
             exchange="",
-            routing_key="video",
+            routing_key=os.environ.get("VIDEO_QUEUE"),
             body=json.dumps(message),
             properties=pika.BasicProperties(
                 delivery_mode=pika.spec.PERSISTENT_DELIVERY_MODE
@@ -24,6 +25,7 @@ def upload(file, fs_videos, channel, user_id):
         )
         
     except Exception as err:
+        print("failed to put message to queue")
         print(err)
         fs_videos.delete(fid)
         return err

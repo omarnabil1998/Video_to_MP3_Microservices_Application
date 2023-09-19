@@ -1,7 +1,7 @@
 import pika, sys, os, time
 from pymongo import MongoClient
 import gridfs
-from . import to_mp3
+import to_mp3
 
 def main():
     client = MongoClient("host.minikube.internal", 27017)
@@ -11,7 +11,7 @@ def main():
     fs_videos = gridfs.GridFS(db_videos)
     fs_mp3s = gridfs.GridFS(db_mp3s)
 
-    connection = pika.BlockingConnection(pika.ConnectionParameters(host="rabbitmq_host"))
+    connection = pika.BlockingConnection(pika.ConnectionParameters(host=f"{os.environ.get('RABBIT_SVC_ADDRESS')}"))
     channel = connection.channel()
 
     def callback(ch, method, properties, body):

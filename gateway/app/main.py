@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .routers import login, upload, download
+from .routers import login, upload, download, user
 import os, gridfs, pika, json
 from pymongo import MongoClient
 
@@ -16,13 +16,8 @@ app.add_middleware(
 
 app.include_router(login.router)
 app.include_router(upload.router)
+app.include_router(user.router)
 
-'''
-client = MongoClient("mongodb://host.minikube.internal:27017/videos")
-print('🚀 Connected to MongoDB...')
-db = client["videos"]
-
-fs_videos = gridfs.GridFS(db)
-connection = pika.BlockingConnection(pika.ConnectionParameters("rabbitmq_host"))
-channel = connection.channel()
-'''
+@app.get("/")
+def root():
+    return {"message": "Welcome to our video to mp3 converter application"}

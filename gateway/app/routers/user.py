@@ -4,10 +4,10 @@ from .. import schemas
 
 router = APIRouter()
 
-@router.post("/login")
+@router.post("/user")
 async def login(credentials: schemas.UserLogin):
     response = requests.post(
-        "http://127.0.0.1:8000/login", json=credentials.model_dump()
+        f"http://{os.environ.get('AUTH_SVC_ADDRESS')}/user", json=credentials.model_dump()
     )
     if response.status_code == 200:
         return response.json()

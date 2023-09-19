@@ -10,7 +10,7 @@ print('🚀 Connected to MongoDB...')
 db = client["videos"]
 
 fs_videos = gridfs.GridFS(db)
-connection = pika.BlockingConnection(pika.ConnectionParameters("rabbitmq_host"))
+connection = pika.BlockingConnection(pika.ConnectionParameters(f"{os.environ.get('RABBIT_SVC_ADDRESS')}"))
 channel = connection.channel()
 
 router = APIRouter()
@@ -18,17 +18,24 @@ router = APIRouter()
 @router.post("/upload")
 async def upload(request: Request, file: Union[UploadFile, None] = None):
 
+    if not "Authorization" in request.headers:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not Authenticated")
+    
     token = request.headers["Authorization"]
+
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not Authenticated")
+    
     response = requests.post(
-        "http://127.0.0.1:8000/validate", headers={"Authorization": token}
+        f"http://{os.environ.get('AUTH_SVC_ADDRESS')}/validate", headers={"Authorization": token}
     )
     
     user_id = response.text
     if response.status_code == 200:
-        err = utils.upload(file, fs_videos, channel, user_id)
+        err = utils.upload(file.file, fs_videos, channel, user_id)
 
         if err:
-            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=err)
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"{err}")
         
         return{"message": "Successfully uploaded the video file"}
     else:

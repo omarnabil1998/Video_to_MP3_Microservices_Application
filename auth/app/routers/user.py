@@ -5,7 +5,7 @@ from .. import schemas, utils, models
 
 router = APIRouter()
 
-@router.post("/users", status_code=status.HTTP_201_CREATED, response_model=schemas.UserResponse)
+@router.post("/user", status_code=status.HTTP_201_CREATED, response_model=schemas.UserResponse)
 async def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     user.password = utils.get_password_hash(user.password)
     new_user = models.User(**user.model_dump())
