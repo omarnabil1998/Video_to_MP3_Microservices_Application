@@ -1,11 +1,9 @@
 import os, requests, tempfile
-from typing import Union
 from fastapi import APIRouter, HTTPException, status, Depends, Request
 from fastapi.responses import FileResponse, StreamingResponse
 import os, gridfs, pika, json
 from pymongo import MongoClient
 from bson.objectid import ObjectId
-from .. import schemas, utils
 
 client = MongoClient("mongodb://host.minikube.internal:27017/mp3s")
 print('🚀 Connected to MongoDB...')
@@ -17,8 +15,8 @@ channel = connection.channel()
 
 router = APIRouter()
 
-@router.post("/upload")
-async def upload(request: Request):
+@router.get("/download")
+async def download(request: Request):
 
     if not "Authorization" in request.headers:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not Authenticated")
@@ -44,8 +42,7 @@ async def upload(request: Request):
             with open(tf_path, 'wb') as disk_file:
                 disk_file.write(out)
                 return FileResponse(disk_file.name, media_type="audio/mpeg")
-                #return FileResponse(path=out, filename=f"{fid_string}.mp3")
-                #return StreamingResponse(out, media_type="audio/mpeg")
+
         except Exception as err:
             print(err)
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"{err}")

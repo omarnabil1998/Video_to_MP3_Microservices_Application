@@ -17,6 +17,7 @@ app.add_middleware(
 app.include_router(login.router)
 app.include_router(upload.router)
 app.include_router(user.router)
+app.include_router(download.router)
 
 @app.get("/")
 def root():
